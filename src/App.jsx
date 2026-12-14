@@ -5,7 +5,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Modal } from 'react-bootstrap';
 import { MotionConfig, motion } from 'framer-motion';
 import { FiArrowUpRight as Arrow, FiPlay, FiPause, FiVolume2, FiSearch } from 'react-icons/fi';
-import { getUploadsPlaylistId, getAllPlaylistVideos, CHANNEL_URL } from './data/videos';
+import { getChannelVideos, CHANNEL_URL } from './data/videos';
 import Privacy from './Privacy';
 import YouTubePlayer from './components/YouTubePlayer';
 import ContactExperience from './components/ContactExperience';
@@ -58,9 +58,7 @@ function Videos({ consent, allowVideo }) {
     setStatus('loading');
     (async () => {
       try {
-        if (!import.meta.env.VITE_YOUTUBE_API_KEY) throw Error('missing');
-        const id = await getUploadsPlaylistId();
-        const data = await getAllPlaylistVideos(id);
+        const data = await getChannelVideos();
         if (alive) {
           setItems(data);
           setStatus('ready');

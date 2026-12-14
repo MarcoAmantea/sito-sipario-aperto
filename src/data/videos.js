@@ -1,7 +1,5 @@
 const pub = p => "/" + p.replace(/^\/+/, "");
 const CHANNEL_URL = "https://www.youtube.com/@sipario_aperto";
-const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
-const CHANNEL_HANDLE = import.meta.env.VITE_YOUTUBE_HANDLE || "@sipario_aperto";
 
 function normalizeTitle(title = "") {
   return String(title)
@@ -77,71 +75,22 @@ function getCover(title = "", ytThumb = "") {
   return customCoversByTitle[normalized] || ytThumb || pub("covers/fallback.jpg");
 }
 
-async function getUploadsPlaylistId() {
-  const url = new URL("https://www.googleapis.com/youtube/v3/channels");
-  url.searchParams.set("part", "contentDetails");
-  url.searchParams.set("forHandle", CHANNEL_HANDLE);
-  url.searchParams.set("key", API_KEY);
+export { CHANNEL_URL };
 
-  const res = await fetchWithDeadline(url.toString());
-  if (!res.ok) throw new Error("Impossibile leggere il canale YouTube");
-  const data = await res.json();
+const catalog = "https://europe-west1-sipario-aperto-online.cloudfunctions.net/youtubeCatalog";
 
-  const uploadsId = data?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
-  if (!uploadsId) throw new Error("Playlist upload del canale non trovata");
-
-  return uploadsId;
+export async function getChannelVideos() {
+  const res = await fetchWithDeadline(catalog);
+  if (!res.ok) throw new Error("Catalogo YouTube non disponibile");
+  const { videos } = await res.json();
+  if (!Array.isArray(videos)) throw new Error("Catalogo YouTube non valido");
+  return videos.map(({ id, title, description, thumbnail, publishedAt }) => ({
+    id, title, description, publishedAt,
+    cover: getCover(title, thumbnail),
+    tags: getTags(title, description),
+  }));
 }
 
-async function getAllPlaylistVideos(playlistId) {
-  let pageToken = "";
-  let all = [];
-
-  do {
-    const url = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
-    url.searchParams.set("part", "snippet,contentDetails");
-    url.searchParams.set("playlistId", playlistId);
-    url.searchParams.set("maxResults", "50");
-    url.searchParams.set("key", API_KEY);
-    if (pageToken) url.searchParams.set("pageToken", pageToken);
-
-    const res = await fetchWithDeadline(url.toString());
-    if (!res.ok) throw new Error("Impossibile leggere i video del canale");
-    const data = await res.json();
-
-    const items = (data.items || [])
-      .filter((item) => item?.snippet?.resourceId?.videoId && !["Private video", "Deleted video"].includes(item.snippet.title))
-      .map((item) => {
-        const videoId = item.snippet.resourceId.videoId;
-        const title = item.snippet.title || "Video";
-        const description = item.snippet.description || "";
-        const ytThumb =
-          item?.snippet?.thumbnails?.maxres?.url ||
-          item?.snippet?.thumbnails?.standard?.url ||
-          item?.snippet?.thumbnails?.high?.url ||
-          item?.snippet?.thumbnails?.medium?.url ||
-          item?.snippet?.thumbnails?.default?.url ||
-          "";
-
-        return {
-          id: videoId,
-          title,
-          description,
-          cover: getCover(title, ytThumb),
-          tags: getTags(title, description),
-          publishedAt: item?.contentDetails?.videoPublishedAt || item?.snippet?.publishedAt || null,
-        };
-      });
-
-    all = [...all, ...items];
-    pageToken = data.nextPageToken || "";
-  } while (pageToken);
-
-  return [...new Map(all.map(item=>[item.id,item])).values()];
-}
-
-
-export { getUploadsPlaylistId, getAllPlaylistVideos, CHANNEL_URL };
 
 async function fetchWithDeadline(url) {
   const controller = new AbortController();

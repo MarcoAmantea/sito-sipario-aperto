@@ -1,6 +1,6 @@
 // Configurazione della Web App pubblica di Sipario Aperto.
 window.siparioFirebase = {
-  "apiKey": "AIzaSyAMbKrITzFeQp-jogkERMNEJoeesgnpHMA",
+  "apiKey": document.querySelector('meta[name="firebase-web-key"]')?.content || "",
   "projectId": "sipario-aperto-online",
   "appId": "1:167410989080:web:12e20eb9539e8225dd2b6d",
   "storageBucket": "sipario-aperto-online.firebasestorage.app",
