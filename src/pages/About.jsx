@@ -82,12 +82,12 @@ const [showAll, setShowAll] = useState(false);
       {
         name: "Carmine De Pascale",
         role: "Direttore Artistico",
-        img: "/membri/direttore.jpg",
+        img: "/direttore.jpg",
       },
       {
         name: "Valeria De Pascale",
         role: "Attrice",
-        img: "/membri/valeria.png",
+        img: "/people/valeria.png",
       },
       {
         name: "Alessandro De Pascale",
@@ -97,7 +97,7 @@ const [showAll, setShowAll] = useState(false);
       {
         name: "Maria Rosaria Argentino",
         role: "Attrice",
-        img: "/membri/rosaria.png",
+        img: "/people/rosaria.png",
       },
       {
         name: "Cristina De Pascale",
@@ -108,7 +108,7 @@ const [showAll, setShowAll] = useState(false);
       {
         name: "Marco Amantea",
         role: "Attore / Creatore Sito",
-        img: "/membri/marco.png",
+        img: "/membri/marco.jpeg",
       },
       { name: "Luigi Fortino", role: "Attore / Regista", img: "/membri/luigi.png" },
       {
@@ -142,8 +142,13 @@ const [showAll, setShowAll] = useState(false);
         img: "/membri/rosalba.jpg",
       },
       {
+        name: "Alessia Petrone",
+        role: "Attrice",
+        img: "/membri/alessia.jpg",
+      },
+      {
         name: "Fabrizio Manfredonia",
-        role: "Regista",
+        role: "Regista / Attore",
         img: "/membri/fabrizio.jpg",
       },
     ],
@@ -326,7 +331,7 @@ const [showAll, setShowAll] = useState(false);
                   src="/chi.jpg"
                   alt="Compagnia in scena"
                   className="w-100 h-100"
-                  style={{ objectFit: "cover" }}
+                  style={{ objectFit: "contain",backgroundColor: "black" }}
                   onError={(e) =>
                     (e.currentTarget.src =
                       "https://picsum.photos/1280/720?blur=2")

@@ -4,11 +4,11 @@ import { resolve } from 'path';
 
 const links = [
   { url: '/', changefreq: 'weekly', priority: 1.0 },
-  { url: '/gallery', changefreq: 'weekly', priority: 0.8 },
   { url: '/video', changefreq: 'monthly', priority: 0.6 },
   { url: '/contatti', changefreq: 'yearly', priority: 0.5 },
   { url: '/chi-siamo', changefreq: 'yearly', priority: 0.5 },
-  { url: '/calendario', changefreq: 'monthly', priority: 0.6 },
+  { url: '/calendario', changefreq: 'daily', priority: 0.9 },
+  ...['/notizie','/rassegna-stampa','/dietro-il-sipario','/laboratori','/archivio','/storia','/staff','/galleria','/teatro'].map(url=>({url, changefreq:'monthly',priority:0.6})),
     { url: '/privacy', changefreq: 'monthly', priority: 0.6 },
 
 ];
@@ -28,4 +28,4 @@ async function main() {
   console.log(`✅ sitemap.xml generata in ${outPath}`);
 }
 
-main().catch(console.error);
+main().catch(error => { console.error(error); process.exitCode = 1; });

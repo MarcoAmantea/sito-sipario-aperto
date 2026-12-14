@@ -26,11 +26,9 @@ export default function Contacts(){
   const navigate = useNavigate();
 
   const people = useMemo(() => ([
-    { name: "Carmine De Pascale", role: "Direttore artistico", phone: "+39 338 300 9575", photo: "people/direttore.jpg" },
+    { name: "Carmine De Pascale", role: "Direttore artistico", phone: "+39 338 300 9575", photo: "/direttore.jpg" },
     { name: "Valeria De Pascale", role: "Attrice, Organizzazione", phone: "+39 349 691 8030", photo: "people/valeria.png" },
-    { name: "Alessandro De Pascale", role: "Regista, Attore", phone: "+39 345 816 9825", photo: "people/alessandro.jpg" },
-    { name: "Maria Rosaria Argentino", role: "Attrice, Organizzazione", phone: "+39 333 239 7228", photo: "people/rosaria.png" },
-    { name: "Marco Amantea", role: "Attore, Web & Digital", phone: "+39 340 706 6819", photo: "people/marco.png" },
+    { name: "Marco Amantea", role: "Attore, Web & Digital", phone: "+39 340 706 6819", photo: "membri/marco.jpeg" },
   ]), []);
 
   const [validated, setValidated] = useState(false);
@@ -55,11 +53,12 @@ export default function Contacts(){
       data.append("_subject", "Nuovo messaggio dal sito Sipario Aperto");
       data.append("_template", "table");
 
-      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
-      });
+      const res = await fetch(`https://formspree.io/f/meopegdj`, {  // Sostituisci con il tuo ID FormSpree
+  method: "POST",
+  body: data,
+  headers: { Accept: "application/json" },
+});
+
       if (!res.ok) throw new Error("Invio fallito");
 
       form.reset();
