@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { NewsHome, DeskImage, Guides, useDesk, articleUrl } from './Editorial';
+import { NewsHome, Guides, useDesk, articleUrl } from './Editorial';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import {
@@ -20,6 +20,7 @@ import { LuTicket } from 'react-icons/lu';
 
 import { CHANNEL_URL } from '../data/videos';
 import { booking, detail, labs, normalize } from '../lib/programma';
+import { People } from './People';
 import { Upcoming, useProgramme } from './Programme';
 
 const pages = [
@@ -318,7 +319,6 @@ function Venue() {
   );
 }
 export function Company({ page }) {
-  const staff = useDesk().list('staff');
   return (
     <div className="wrap section">
       <p className="eyebrow">Sipario Aperto · dal 1979</p>
@@ -327,30 +327,7 @@ export function Company({ page }) {
           <h1>
             I volti della <em>compagnia</em>
           </h1>
-          <div className="members">
-            {staff.map((m) => (
-              <article key={m.id}>
-                {m.image ? (
-                  <DeskImage loading="lazy" source={m.image} alt={m.alt || m.title} />
-                ) : (
-                  <div className="initials">
-                    {m.title
-                      .split(' ')
-                      .map((w) => w[0])
-                      .join('')}
-                  </div>
-                )}
-                <h3>{m.title}</h3>
-                <p>{m.role}</p>
-                {m.body && (
-                  <details>
-                    <summary>Biografia</summary>
-                    <p>{m.body}</p>
-                  </details>
-                )}
-              </article>
-            ))}
-          </div>
+          <People />
         </>
       ) : (
         <>
@@ -516,7 +493,7 @@ export function Search() {
       s.title,
       [s.author, s.cast, s.director, s.genre, s.description].join(' '),
     ]),
-    ...list('staff').map((m) => ['/staff', m.title, m.role]),
+    ...list('staff').map((m) => ['/staff?profilo=' + encodeURIComponent(m.id), m.title, m.role]),
     ...items
       .filter((i) => articleUrl(i))
       .map((i) => [articleUrl(i), i.title, [i.author, i.summary, i.body].join(' ')]),

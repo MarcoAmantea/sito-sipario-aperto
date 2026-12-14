@@ -1,0 +1,304 @@
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+  margin-top: clamp(28px, 4vw, 54px);
+}
+.person-card {
+  position: relative;
+  min-width: 0;
+}
+.person-card:is(:hover, :focus-within) {
+  z-index: 1;
+}
+.person-badge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  color: #17171a;
+  background: #f7f6f5;
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  transition:
+    transform 0.28s ease-out,
+    box-shadow 0.3s;
+}
+.person-card:is(:hover, :focus-within) .person-badge {
+  box-shadow:
+    0 0 0 1px var(--red),
+    0 18px 34px #0006;
+}
+.person-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(ellipse at top, #454246, #202023);
+}
+.person-badge .person-portrait {
+  aspect-ratio: 1.15;
+  width: 100%;
+}
+.person-portrait span {
+  position: absolute;
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.person-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 16%;
+  background: #272629;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.person-badge .person-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #fff5;
+  background: radial-gradient(ellipse at var(--light, 50%) 0%, #fff3, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.person-card:is(:hover, :focus-within) .person-portrait::after {
+  opacity: 1;
+}
+.person-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(14px, 1.55vw, 22px) clamp(14px, 1.55vw, 22px) 7px;
+  overflow-wrap: anywhere;
+}
+.person-caption h2 {
+  font-size: clamp(1.42rem, 2.1vw, 2rem);
+  margin-bottom: 8px;
+  line-height: 1.07;
+}
+.person-caption p {
+  color: #ad0022;
+  font-size: 0.91rem;
+  font-weight: 650;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+.person-caption button {
+  margin-top: auto;
+  border-top: 1px solid #18181c24;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.person-caption button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.person-caption button:focus-visible {
+  outline: none;
+}
+.person-badge:has(:focus-visible) {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.person-caption svg {
+  font-size: 1.15rem;
+  color: var(--red);
+}
+.person-caption button:hover {
+  color: #a5001d;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .person-card:hover .person-badge {
+    transform: perspective(930px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  .person-card:hover img {
+    transform: scale(1.045);
+  }
+}
+@media (max-width: 920px) {
+  .people-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .people-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+  .person-caption {
+    padding: clamp(10px, 3.2vw, 16px) clamp(10px, 3.2vw, 16px) 0;
+  }
+  .person-caption h2 {
+    font-size: clamp(1.07rem, 4.9vw, 1.5rem);
+  }
+  .person-caption p {
+    font-size: 0.8rem;
+  }
+  .person-caption button {
+    font-size: 0.76rem;
+  }
+}
+
+html:has(.person-dialog[open]) {
+  overflow: hidden;
+}
+.person-dialog {
+  width: min(890px, calc(100vw - 28px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 1px solid #ffffff36;
+  border-radius: 14px;
+  background: #1c1c20;
+  color: var(--white);
+  box-shadow: 0 28px 90px #000a;
+  overflow: hidden;
+}
+.person-dialog::backdrop {
+  background: #060608cd;
+  backdrop-filter: blur(7px);
+}
+.profile-frame {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+}
+.profile-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-items: start;
+  outline-offset: -3px;
+  scrollbar-width: thin;
+}
+.profile-scroll .person-portrait {
+  position: sticky;
+  top: 0;
+  height: 100%;
+  min-height: min(440px, 65dvh);
+  max-height: calc(100dvh - 110px);
+}
+.profile-copy {
+  align-self: center;
+  padding: 56px clamp(22px, 3.3vw, 42px) 32px;
+  overflow-wrap: anywhere;
+}
+.profile-copy h2 {
+  font-size: clamp(2rem, 3.5vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+#profile-role {
+  color: #ff6577;
+  font-size: 0.97rem;
+  margin-top: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.profile-copy .article-copy {
+  color: #e4e3e5;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+.profile-close {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 12px;
+  background: #19191de6;
+  color: #fff;
+}
+.profile-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-top: 1px solid #ffffff26;
+  font-weight: 650;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.profile-nav > span > span:last-child {
+  color: var(--accent);
+  margin-inline: 5px;
+}
+.person-dialog button {
+  border-color: #ffffff52;
+}
+.person-dialog button:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .person-dialog[open] {
+    animation: profile-in 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .profile-scroll {
+    animation: profile-in 0.33s ease-out;
+  }
+  @keyframes profile-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 610px) {
+  .profile-scroll {
+    display: block;
+  }
+  .profile-scroll .person-portrait {
+    position: relative;
+    min-height: 0;
+    height: min(68vw, 34dvh);
+    max-height: none;
+  }
+  .profile-copy {
+    padding: 21px 20px 24px;
+  }
+  .profile-copy .article-copy {
+    font-size: 0.96rem;
+    margin-top: 14px;
+  }
+  .profile-copy h2 {
+    font-size: clamp(1.85rem, 8.6vw, 2.5rem);
+  }
+  #profile-role {
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+  .profile-nav {
+    padding: 7px 12px;
+  }
+}
+
+.people-loading {
+  margin-top: 40px;
+  min-height: 55vh;
+  color: var(--muted);
+}

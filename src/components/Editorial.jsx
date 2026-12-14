@@ -79,7 +79,7 @@ export function Cover() {
     </figure>
   );
 }
-function Body({ text, inline = false }) {
+export function Body({ text, inline = false }) {
   const target = useRef(null);
   useEffect(() => {
     if (text) target.current.replaceChildren(inline ? cms.formattedInline(text) : cms.formattedBody(text));

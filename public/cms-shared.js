@@ -396,7 +396,7 @@
   async function readPublic() {
     const preview=localPreview&&readLocal('public');
     if(preview?.data)return sanitizePublished(preview.data);
-    if(localPreview)return seed();
+    // Senza una pubblicazione locale usa i contenuti pubblici, inclusi i profili della compagnia.
     try{
       const latest=await publishedSnapshot();
       return sanitizePublished(latest?.data||seed());
