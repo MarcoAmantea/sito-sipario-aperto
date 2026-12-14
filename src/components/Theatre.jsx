@@ -7,11 +7,6 @@ import {
   FiArrowUp,
   FiEdit3,
   FiArrowRight,
-  FiPlay,
-  FiPause,
-  FiMaximize,
-  FiVolume2,
-  FiVolumeX,
   FiMenu,
   FiX,
   FiChevronDown,
@@ -189,64 +184,34 @@ function Curtain() {
   ) : null;
 }
 function Hero() {
-  const film = useRef(null),
-    stage = useRef(null),
-    progress = useRef(null);
+  const film = useRef(null);
+  const stage = useRef(null);
   const reduce = useReducedMotion();
-  const [playing, setPlaying] = useState(false),
-    [muted, setMuted] = useState(true);
-  const [failed, setFailed] = useState(false);
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end start'] });
   const offset = useTransform(scrollYProgress, [0, 1], ['0%', '15%']);
   const fade = useTransform(scrollYProgress, [0, 0.82], [1, 0.12]);
   useEffect(() => {
     const video = film.current;
-    let resume = !reduce,
-      inView = true;
-    function pause() {
-      resume = !video.paused;
+    if (reduce) {
       video.pause();
+      return;
     }
-    function start() {
-      if (resume && !document.hidden && inView) video.play().catch(() => {});
-    }
-    function visibility() {
-      if (document.hidden && !video.paused) pause();
-      else if (!document.hidden) start();
+    let inView = true;
+    function syncPlayback() {
+      if (document.hidden || !inView) video.pause();
+      else if (video.paused) video.play().catch(() => {});
     }
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      if (inView) start();
-      else if (!video.paused) pause();
+      syncPlayback();
     });
-    const full = () => {
-      video.controls = document.fullscreenElement === video;
-    };
-    document.addEventListener('fullscreenchange', full);
     observer.observe(video);
-    document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('visibilitychange', syncPlayback);
     return () => {
-      document.removeEventListener('fullscreenchange', full);
       observer.disconnect();
-      document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('visibilitychange', syncPlayback);
     };
   }, [reduce]);
-  function toggle() {
-    const el = film.current;
-    if (el.paused) el.play().catch(() => setFailed(true));
-    else el.pause();
-  }
-  function sound() {
-    const el = film.current;
-    el.muted = !el.muted;
-    setMuted(el.muted);
-    if (!el.muted) window.dispatchEvent(new Event('sipario:video'));
-  }
-  function full() {
-    const v = film.current;
-    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-    else v.webkitEnterFullscreen?.();
-  }
   return (
     <section ref={stage} className="cinematic">
       <motion.div className="film" style={{ y: reduce ? 0 : offset }}>
@@ -255,19 +220,13 @@ function Hero() {
           src="/hero.mp4"
           poster="/hero-img.png"
           autoPlay={!reduce}
-          muted={muted}
+          muted
           loop
           playsInline
+          disablePictureInPicture
+          disableRemotePlayback
           preload={reduce ? 'none' : 'auto'}
-          aria-label="Sipario Aperto in teatro"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onError={() => setFailed(true)}
-          onTimeUpdate={(e) => {
-            const el = e.currentTarget;
-            if (progress.current && el.duration)
-              progress.current.style.transform = 'scaleX(' + el.currentTime / el.duration + ')';
-          }}
+          aria-hidden="true"
         />
       </motion.div>
       <div className="wrap cinema-inside">
@@ -299,28 +258,10 @@ function Hero() {
             </Link>
           </div>
         </motion.div>
-        <div className="movie-bottom">
-          <a href="#prossimo" aria-label="Vai ai prossimi spettacoli">
-            <FiArrowDown />
-            <span>Scorri</span>
-          </a>
-          {!failed && (
-            <div className="movie-controls">
-              <button onClick={toggle} aria-label={playing ? 'Pausa video' : 'Riproduci video'}>
-                {playing ? <FiPause /> : <FiPlay />}
-              </button>
-              <span>
-                <i ref={progress} />
-              </span>
-              <button aria-label={muted ? 'Attiva audio video' : 'Disattiva audio video'} onClick={sound}>
-                {muted ? <FiVolumeX /> : <FiVolume2 />}
-              </button>
-              <button onClick={full} aria-label="Video a schermo intero">
-                <FiMaximize />
-              </button>
-            </div>
-          )}
-        </div>
+        <a className="movie-scroll" href="#prossimo" aria-label="Vai ai prossimi spettacoli">
+          <FiArrowDown />
+          <span>Scorri</span>
+        </a>
       </div>
     </section>
   );
